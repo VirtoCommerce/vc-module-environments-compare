@@ -33,7 +33,7 @@
 <script setup lang="ts">
 // environments-list: the current platform + the configured comparable environments; select 2+ to compare,
 // 1 to export its settings; row click shows one environment's settings
-import { useApiClient, useAsync, useBlade, type IBladeToolbar } from "@vc-shell/framework";
+import { absoluteUrl, downloadFile, useApiClient, useAsync, useBlade, type IBladeToolbar } from "@vc-shell/framework";
 import { VcBlade, VcColumn, VcDataTable } from "@vc-shell/framework/ui";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
@@ -75,14 +75,10 @@ function compare() {
   openBlade({ name: "EnvCompareComparison", options: { environmentNames: selection.value.map((x) => x.name!) } });
 }
 
-// same-origin download of the environment's settings as JSON (cookie auth)
+// same-origin download of the environment's settings as JSON (cookie auth); the server's file name wins over this one
 function exportSettings() {
-  const link = document.createElement("a");
-  link.href = `/api/environments-compare/export-settings/${encodeURIComponent(selection.value[0].name!)}`;
-  link.download = "";
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
+  const name = selection.value[0].name!;
+  downloadFile({ url: absoluteUrl(`/api/environments-compare/export-settings/${encodeURIComponent(name)}`), name: `${name}-settings.json` });
 }
 
 const bladeToolbar = ref<IBladeToolbar[]>([
